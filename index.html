@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KodiSafe — Mfumo wa Usimamizi wa Kodi</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 2L2 9v1.5h24V9L14 2z" fill="#0A2C6E"/><rect x="4" y="12" width="4" height="9" rx="1" fill="#0A2C6E"/><rect x="12" y="12" width="4" height="9" rx="1" fill="#0A2C6E"/><rect x="20" y="12" width="4" height="9" rx="1" fill="#0A2C6E"/><rect x="2" y="22" width="24" height="3" rx="1" fill="#0A2C6E"/></svg>
+      </div>
+      <div>
+        <div class="login-logo-text">KodiSafe</div>
+        <div class="login-logo-sub">Property Management</div>
+      </div>
+    </div>
+
+    <div class="role-tabs" style="grid-template-columns:1fr 1fr 1fr;">
+      <div class="role-tab" id="tab-superadmin" onclick="selectRole('superadmin')">
+        <div class="role-icon">🛡️</div>
+        <div class="role-name">SuperAdmin</div>
+        <div class="role-desc">System Admin</div>
+      </div>
+      <div class="role-tab selected" id="tab-manager" onclick="selectRole('manager')">
+        <div class="role-icon">🏢</div>
+        <div class="role-name">Msimamizi</div>
+        <div class="role-desc">Manager Account</div>
+      </div>
+      <div class="role-tab" id="tab-tenant" onclick="selectRole('tenant')">
+        <div class="role-icon">🏠</div>
+        <div class="role-name">Mpangaji</div>
+        <div class="role-desc">Tenant Account</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Jina la Mtumiaji / Username</label>
+      <input type="text" class="form-control" id="login-username" placeholder="ingiza jina lako la mtumiaji..." autocomplete="username">
+    </div>
+    <div class="form-group" style="position:relative;">
+      <label class="form-label">Nywila / Password</label>
+      <input type="password" class="form-control" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+      <span onclick="toggleLoginPwd()" style="position:absolute;right:12px;top:36px;cursor:pointer;font-size:15px;color:var(--g500);" title="Onyesha/Ficha">👁</span>
+    </div>
+    <button class="btn btn-gold btn-full" onclick="doLogin()">Ingia Kwenye Akaunti</button>
+
+    <div class="demo-hint">
+      <strong>Akaunti za Demo:</strong>
+      <span id="demo-hint-text">
+        Manager: username <strong>manager</strong> · Nywila ya kwanza: <strong>1234</strong>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     APP
+═══════════════════════════════ -->
+<div id="app">
+<div class="app-layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 2L2 7v1h18V7L11 2z" fill="#0A2C6E"/><rect x="4" y="9" width="3" height="7" rx="1" fill="#0A2C6E"/><rect x="9.5" y="9" width="3" height="7" rx="1" fill="#0A2C6E"/><rect x="15" y="9" width="3" height="7" rx="1" fill="#0A2C6E"/><rect x="2" y="17" width="18" height="2" rx="1" fill="#0A2C6E"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">KodiSafe</div>
+        <div class="logo-sub">Property Manager</div>
+      </div>
+    </div>
+  </div>
+  <div id="sidebar-nav"></div>
+  <div class="sidebar-bottom">
+    <div class="user-card" id="sidebar-user"></div>
+    <button class="logout-btn" style="background:rgba(37,99,235,0.15);color:#93c5fd;margin-bottom:4px;" onclick="openVoluntaryPwdChange()">🔑 Badilisha Nywila</button>
+    <button class="logout-btn" onclick="logout()">🚪 Toka / Logout</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="page-title">Dashibodi</div>
+      <div class="topbar-sub" id="page-sub">Karibu KodiSafe</div>
+    </div>
+    <div class="topbar-actions">
+      <div class="search-box" id="search-wrap">
+        <span style="font-size:13px;color:var(--g500);">🔍</span>
+        <input type="text" placeholder="Tafuta..." id="global-search" oninput="globalSearch(this.value)">
+      </div>
+      <div class="notif-btn" onclick="showNotifPanel()" id="notif-btn" title="Arifa">
+        🔔<div class="notif-dot" id="notif-dot"></div>
+      </div>
+      <button class="btn btn-gold" id="topbar-cta" onclick="openModal('addTenantModal')" style="display:none;">+ Mpangaji Mpya</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ MANAGER: DASHBOARD ══ -->
+    <div class="page" id="page-dashboard">
+      <div class="hero">
+        <div class="hero-icon">🏘️</div>
+        <div class="hero-text">
+          <h2>Habari za Mwezi — Aprili 2026</h2>
+          <p id="hero-summary">Nyumba 9 kati ya 11 zimelipa kodi. Kiasi: TSh 4,200,000. Wadeni 2 bado hawajalipa.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn" style="background:rgba(255,255,255,0.12);color:#fff;border:1.5px solid rgba(255,255,255,0.2);" onclick="showPage('reports')">Ripoti</button>
+          <button class="btn btn-gold" onclick="triggerAllSMS()">📲 Tuma SMS Zote</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="dash-stats"></div>
+      <div class="g2 mb20">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Ukusanyaji — Aprili</div><div class="card-sub">Asilimia ya waliolipa</div></div></div>
+          <div class="card-body">
+            <div class="donut-wrap">
+              <svg class="donut-svg" width="130" height="130" viewBox="0 0 130 130">
+                <circle cx="65" cy="65" r="50" fill="none" stroke="#EFEFEA" stroke-width="13"/>
+                <circle id="donut-paid" cx="65" cy="65" r="50" fill="none" stroke="#E5C700" stroke-width="13" stroke-dasharray="314.2" stroke-dashoffset="78.5" stroke-linecap="round"/>
+              </svg>
+              <div class="donut-center"><div class="donut-pct" id="donut-pct">75%</div><div class="donut-lbl">Imelipwa</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div style="text-align:center;padding:10px;background:var(--g50);border-radius:9px;">
+                <div style="font-size:11px;color:var(--g500);margin-bottom:3px;">Waliolipa</div>
+                <div style="font-size:22px;font-weight:700;color:#1A6B3C;font-family:'Playfair Display',serif;" id="paid-count">9</div>
+              </div>
+              <div style="text-align:center;padding:10px;background:var(--g50);border-radius:9px;">
+                <div style="font-size:11px;color:var(--g500);margin-bottom:3px;">Hawajalipia</div>
+                <div style="font-size:22px;font-weight:700;color:#C0392B;font-family:'Playfair Display',serif;" id="unpaid-count">2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Mwenendo wa Mapato</div><div class="card-sub">Miezi 6 (TSh)</div></div></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:14px;">
+              <span style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--blue);">TSh 4.2M</span>
+              <span style="font-size:12px;color:var(--success);">▲ +8%</span>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-wrap"><div class="bar" style="height:50px;"></div><div class="bar-lbl">Nov</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:58px;"></div><div class="bar-lbl">Des</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:54px;"></div><div class="bar-lbl">Jan</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:60px;"></div><div class="bar-lbl">Feb</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:58px;"></div><div class="bar-lbl">Mac</div></div>
+              <div class="bar-wrap"><div class="bar current" style="height:65px;"></div><div class="bar-lbl" style="color:var(--gold-dark);font-weight:700;">Apr</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Shughuli za Hivi Karibuni</div></div>
+          <div class="card-body" style="padding-top:10px;" id="activity-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="background:var(--rose-lt);border-color:#fca5a5;">
+            <div><div class="card-title" style="color:var(--rose);">⚠️ Hawajalipia / Wadeni</div><div class="card-sub" style="color:#b91c1c;">Wapangaji wenye madeni</div></div>
+          </div>
+          <div class="card-body" id="overdue-list" style="padding-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Row 3: Vacant rooms + Expiring contracts -->
+      <div class="g2" style="margin-top:18px;">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">🏠 Vyumba Tupu</div><div class="card-sub">Inapatikana kwa mpangaji mpya</div></div>
+          </div>
+          <div class="card-body" id="vacant-rooms-list" style="padding-top:10px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="background:var(--amber-lt);border-color:#fcd34d;">
+            <div><div class="card-title" style="color:var(--amber);">⏰ Mikataba Inayokwisha</div><div class="card-sub" style="color:#92400e;">Ndani ya siku 7</div></div>
+          </div>
+          <div class="card-body" id="expiry-warnings-list" style="padding-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MANAGER: TENANTS ══ -->
+    <div class="page" id="page-tenants">
+      <div class="filter-bar">
+        <button class="f-btn active" data-filter="all" onclick="filterTenants(this)">Wote</button>
+        <button class="f-btn" data-filter="paid" onclick="filterTenants(this)">✅ Amelipa</button>
+        <button class="f-btn" data-filter="unpaid" onclick="filterTenants(this)">❌ Hajalipa</button>
+        <div style="margin-left:auto;">
+          <button class="btn btn-gold" onclick="openModal('addTenantModal')">+ Ongeza Mpangaji</button>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Mpangaji</th><th>Chumba</th><th>Kodi/Mwezi</th>
+              <th>Tarehe ya Kulipa</th><th>Hali ya Kodi</th><th>Mkataba</th><th>Vitendo</th>
+            </tr>
+          </thead>
+          <tbody id="tenants-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ MANAGER: PAYMENTS ══ -->
+    <div class="page" id="page-payments">
+      <div class="filter-bar">
+        <button class="f-btn active" data-filter="all" onclick="filterPayments(this)">Wote</button>
+        <button class="f-btn" data-filter="paid" onclick="filterPayments(this)">✅ Amelipa</button>
+        <button class="f-btn" data-filter="unpaid" onclick="filterPayments(this)">❌ Hajalipa</button>
+        <div style="margin-left:auto;">
+          <button class="btn btn-primary" onclick="openModal('recordPayModal')">💰 Rekodi Malipo</button>
+        </div>
+      </div>
+      <!-- Month selector -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div style="font-size:13px;color:var(--g600);font-weight:600;">📅 Angalia malipo ya mwezi:</div>
+        <select id="payments-month-select" class="form-control" style="width:200px;font-size:13px;"
+          onchange="onPaymentsMonthChange(this)"></select>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px;" id="pay-stats"></div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title" id="payments-card-title">Rekodi za Malipo</div><div class="card-sub">Rekodi kamili — chagua mwezi juu</div></div>
+          <div style="margin-left:auto;"><button class="btn btn-ghost" style="font-size:12px;" onclick="exportReport()">⬇️ Pakua Ripoti</button></div>
+        </div>
+        <table>
+          <thead><tr><th>Mpangaji</th><th>Chumba</th><th>Kodi/Siku</th><th>Hali &amp; Tarehe ya Kulipa</th><th>Kiasi</th><th>Njia / Ref</th><th>Mkataba</th><th>Kitendo</th></tr></thead>
+          <tbody id="payments-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ MANAGER: REMINDERS ══ -->
+    <div class="page" id="page-reminders">
+      <div class="g2 mb20">
+        <div>
+          <div class="rem-card">
+            <div class="rem-icon">🔔</div>
+            <div>
+              <div class="rem-title">Ukumbusho wa Siku 7 Kabla</div>
+              <div class="rem-desc">Otomatiki siku 7 kabla ya tarehe ya kulipa</div>
+            </div>
+            <div class="rem-status"><span class="badge b-paid">● Imewashwa</span></div>
+          </div>
+          <div class="rem-card">
+            <div class="rem-icon">📅</div>
+            <div>
+              <div class="rem-title">Ukumbusho Siku ya Mwisho</div>
+              <div class="rem-desc">Inatumwa siku ya tarehe ya kulipa saa 8 asubuhi</div>
+            </div>
+            <div class="rem-status"><span class="badge b-paid">● Imewashwa</span></div>
+          </div>
+          <div class="rem-card">
+            <div class="rem-icon">🚨</div>
+            <div>
+              <div class="rem-title">Onyo la Kuchelewa (Siku 3+)</div>
+              <div class="rem-desc">Baada ya siku 3 za kuchelewa — <span id="overdue-remind-count">2</span> wanasubiri</div>
+            </div>
+            <div class="rem-status">
+              <button class="btn btn-danger" style="font-size:12px;padding:5px 12px;" onclick="triggerAllSMS()">Tuma Sasa</button>
+            </div>
+          </div>
+          <div class="rem-card">
+            <div class="rem-icon">📄</div>
+            <div>
+              <div class="rem-title">Mkataba Unaokwisha</div>
+              <div class="rem-desc">Wiki 4 kabla — <span id="expiry-remind-count">1</span> mkataba unakwisha</div>
+            </div>
+            <div class="rem-status"><span class="badge b-pending">Wiki 3 Ijayo</span></div>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="triggerAllSMS()">📲 Tuma SMS kwa Wadeni Wote</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 Kumbukumbu ya SMS Zilizotumwa</div></div>
+          <div class="card-body" style="padding-top:10px;">
+            <div class="sms-log scrollbar" id="sms-log">
+              <div class="empty"><div class="empty-icon">📨</div><div class="empty-text">Hakuna SMS zilizotumwa bado</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 Kiolezo cha SMS — Siku 7 Kabla (Ukumbusho)</div></div>
+          <div class="card-body">
+            <div style="background:var(--blue-soft);border:1.5px solid var(--blue-light);border-radius:11px;padding:18px;font-size:13px;line-height:1.9;color:var(--blue);">
+              Habari <strong>[Jina la Mpangaji]</strong>,<br><br>
+              Huu ni ujumbe wa kiotomatiki kutoka kwa mfumo wa usimamizi wa <strong>KodiSafe</strong>.<br><br>
+              Tunapenda kukutaarifu kuwa rekodi yako ya uaminifu wa malipo (<em>Payment Trust History</em>) imekuwa ya kuridhisha sana hadi sasa. Ili kuendelea kulinda hadhi yako kama <strong>'Premium Tenant'</strong> na kuepuka mfumo kurekodi kuchelewa kwa malipo, tunakukumbusha kuwa mkataba wako unaisha tarehe <strong>[Tarehe]</strong>.
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🚨 Kiolezo cha SMS — Malipo Yaliyochelewa (Overdue)</div></div>
+          <div class="card-body">
+            <div style="background:#FDECEA;border:1.5px solid #e57373;border-radius:11px;padding:18px;font-size:13px;line-height:1.9;color:#7b1a1a;">
+              Habari <strong>[Jina la Mpangaji]</strong>,<br><br>
+              Ujumbe huu unatumwa kwako kufuatia mkataba wako wa pango ambao umekwisha muda wake (<em>Expired</em>).<br><br>
+              Kama unavyojua, KodiSafe inazingatia sana rekodi ya uaminifu (<em>Payment Integrity</em>) ya kila mpangaji wetu ili kutoa kipaumbele cha huduma na mapendekezo ya baadaye. Hadi hivi sasa, mfumo wetu bado haujarekodi muamala wako wa mwezi huu, jambo linaloweza kuathiri <strong>'Status'</strong> yako ndani ya jengo letu.<br><br>
+              Tafadhali kamilisha malipo yako ya <strong>TZS [Kiasi]</strong> ndani ya saa chache zijazo ili kusafisha rekodi yako na kurejesha hadhi yako ya <strong>'Premium Tenant'</strong>.<br><br>
+              Kama kuna changamoto yoyote, tafadhali wasiliana nasi kabla mfumo haujachukua hatua za kiutawala.<br><br>
+              <em>Management System Office.</em>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MANAGER: REPORTS ══ -->
+    <div class="page" id="page-reports">
+      <!-- Month selector -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div style="font-size:13px;color:var(--g600);font-weight:600;">📅 Angalia ripoti ya mwezi:</div>
+        <select id="report-month-select" class="form-control" style="width:200px;font-size:13px;"
+          onchange="onReportMonthChange(this)"></select>
+      </div>
+      <div class="stats-grid" id="report-stats"></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title" id="report-card-title">Ripoti ya Kina</div><div class="card-sub">Wapangaji wote — chagua mwezi juu</div></div>
+            <button class="btn btn-ghost" style="margin-left:auto;font-size:12px;" onclick="exportReport()">⬇️ Pakua</button>
+          </div>
+          <div class="card-body" style="padding-top:0;" id="report-table"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Ukamilishaji kwa Block</div></div>
+          <div class="card-body" id="block-progress"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MANAGER: UNITS ══ -->
+    <div class="page" id="page-units">
+      <div class="g3" id="units-grid"></div>
+    </div>
+
+    <!-- ══ TENANT: PORTAL ══ -->
+    <div class="page" id="page-tenant-portal">
+      <div class="portal-card">
+        <div class="portal-header">
+          <div class="av av-gold av-lg" id="tp-avatar">AJ</div>
+          <div>
+            <div style="font-family:'Playfair Display',serif;color:#fff;font-size:20px;font-weight:600;" id="tp-name">—</div>
+            <div style="color:rgba(255,255,255,0.6);font-size:13px;margin-top:2px;" id="tp-unit-phone">—</div>
+          </div>
+          <div style="margin-left:auto;" id="tp-status-badge"></div>
+        </div>
+        <div class="card-body">
+          <div class="info-grid mb20">
+            <div class="info-item"><div class="info-key">Chumba</div><div class="info-val" id="tp-unit">—</div></div>
+            <div class="info-item"><div class="info-key">Kodi ya Mwezi</div><div class="info-val" id="tp-rent">—</div></div>
+            <div class="info-item"><div class="info-key">Tarehe ya Kulipa</div><div class="info-val" id="tp-day">—</div></div>
+            <div class="info-item"><div class="info-key">Hali ya Mwezi huu</div><div class="info-val" id="tp-status">—</div></div>
+            <div class="info-item"><div class="info-key">Mkataba Ulianza</div><div class="info-val" id="tp-start">—</div></div>
+            <div class="info-item"><div class="info-key">Mkataba Unakwisha</div><div class="info-val" id="tp-end">—</div></div>
+          </div>
+
+          <!-- Contract Status Card (auto-rendered by JS) -->
+          <div id="tp-contract-card" style="margin-bottom:16px;"></div>
+
+          <!-- Extend Contract Box (shown near expiry or after expiry) -->
+          <div id="extend-contract-box" style="display:none;margin-bottom:16px;"></div>
+
+          <!-- Pay Now Box -->
+          <div id="pay-now-section" style="margin-bottom:16px;">
+
+            <!-- Header banner -->
+            <div style="background:linear-gradient(135deg,#e65100,#ff8f00);border-radius:14px 14px 0 0;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.8);text-transform:uppercase;letter-spacing:1px;">Kodi Inayodaiwa — Aprili 2026</div>
+                <div style="font-size:28px;font-weight:800;color:#fff;font-family:'Playfair Display',serif;line-height:1.1;margin-top:3px;" id="tp-rent-amount">TSh 0</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.18);border-radius:10px;padding:8px 12px;text-align:center;">
+                <div style="font-size:9px;color:rgba(255,255,255,0.8);text-transform:uppercase;letter-spacing:0.5px;">Tarehe ya Malipo</div>
+                <div style="font-size:15px;font-weight:700;color:#fff;" id="tp-due-day">—</div>
+              </div>
+            </div>
+
+            <!-- Two main payment buttons -->
+            <div style="background:#fff;border:1.5px solid #f0f0f0;border-top:none;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+
+              <!-- M-PESA big button -->
+              <button onclick="openMpesaModal()" style="background:linear-gradient(145deg,#e8f5e9,#f1f8e9);border:2px solid #4caf50;border-radius:14px;padding:20px 12px;cursor:pointer;text-align:center;transition:all 0.15s;font-family:'DM Sans',sans-serif;position:relative;overflow:hidden;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(76,175,80,0.25)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+                <div style="position:absolute;top:8px;right:8px;background:#4caf50;color:#fff;font-size:8px;font-weight:700;padding:2px 6px;border-radius:6px;letter-spacing:0.5px;">HARAKA</div>
+                <div style="font-size:38px;margin-bottom:6px;">📱</div>
+                <div style="font-size:16px;font-weight:800;color:#2e7d32;margin-bottom:3px;">M-Pesa</div>
+                <div style="font-size:11px;color:#558b2f;line-height:1.4;">Lipa moja kwa moja<br>kwa simu yako</div>
+                <div style="margin-top:10px;background:#4caf50;color:#fff;border-radius:8px;padding:7px 0;font-size:12px;font-weight:700;">Lipa Sasa →</div>
+              </button>
+
+              <!-- CASH big button -->
+              <button onclick="openCashModal()" style="background:linear-gradient(145deg,var(--blue-soft),#eef3ff);border:2px solid var(--blue-light);border-radius:14px;padding:20px 12px;cursor:pointer;text-align:center;transition:all 0.15s;font-family:'DM Sans',sans-serif;position:relative;overflow:hidden;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(10,44,110,0.15)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+                <div style="position:absolute;top:8px;right:8px;background:var(--blue);color:#fff;font-size:8px;font-weight:700;padding:2px 6px;border-radius:6px;letter-spacing:0.5px;">MKONO</div>
+                <div style="font-size:38px;margin-bottom:6px;">💵</div>
+                <div style="font-size:16px;font-weight:800;color:var(--blue);margin-bottom:3px;">Taslimu</div>
+                <div style="font-size:11px;color:var(--blue-mid);line-height:1.4;">Lipa kwa pesa<br>moja kwa moja</div>
+                <div style="margin-top:10px;background:var(--blue);color:#fff;border-radius:8px;padding:7px 0;font-size:12px;font-weight:700;">Lipa Sasa →</div>
+              </button>
+            </div>
+
+            <!-- No bank option - only M-Pesa and Cash -->
+            <div style="background:#fafafa;border:1.5px solid #f0f0f0;border-top:none;border-radius:0 0 14px 14px;padding:12px 18px;">
+              <div style="font-size:11px;color:var(--g500);text-align:center;">Kwa maswali ya malipo wasiliana: <strong>+255 700 000 000</strong></div>
+            </div>
+          </div>
+
+          <!-- Already Paid -->
+          <div id="already-paid-box" style="display:none;border-radius:14px;overflow:hidden;margin-bottom:16px;">
+            <div id="paid-method-banner" style="background:linear-gradient(135deg,#2e7d32,#4caf50);padding:18px 20px;display:flex;align-items:center;gap:14px;">
+              <div style="font-size:36px;" id="paid-method-icon">✅</div>
+              <div>
+                <div style="font-size:15px;font-weight:800;color:#fff;">Kodi ya Mwezi huu Imelipwa!</div>
+                <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;" id="paid-on-date">—</div>
+              </div>
+            </div>
+            <div id="advance-info-box" style="display:none;background:#e8f5e9;padding:12px 20px;font-size:12px;color:#1A6B3C;border-top:1px solid #c8e6c9;">
+              📅 <strong id="advance-info-text">—</strong>
+            </div>
+          </div>
+
+          <!-- Pending Manager Confirmation -->
+          <div id="pending-confirm-box" style="display:none;border-radius:14px;overflow:hidden;margin-bottom:16px;">
+            <div style="background:linear-gradient(135deg,#b45309,#f59e0b);padding:18px 20px;display:flex;align-items:center;gap:14px;">
+              <div style="font-size:36px;">⏳</div>
+              <div>
+                <div style="font-size:15px;font-weight:800;color:#fff;">Hajalipa — Inasubiri Uthibitisho wa Msimamizi</div>
+                <div style="font-size:12px;color:rgba(255,255,255,0.85);margin-top:2px;">Taarifa yako ya malipo imewasilishwa. Msimamizi atathibitisha na kubadilisha hali yako hivi karibuni.</div>
+              </div>
+            </div>
+            <div style="background:#fffbeb;border:2px solid #f59e0b;border-top:none;border-radius:0 0 14px 14px;padding:14px 18px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;">
+                <div><div style="font-size:10px;color:var(--g500);text-transform:uppercase;">Njia</div><div style="font-size:13px;font-weight:700;color:var(--blue);" id="pcb-method">—</div></div>
+                <div><div style="font-size:10px;color:var(--g500);text-transform:uppercase;">Kiasi</div><div style="font-size:13px;font-weight:700;color:#2e7d32;" id="pcb-amount">—</div></div>
+                <div><div style="font-size:10px;color:var(--g500);text-transform:uppercase;">Ref / Risiti</div><div style="font-size:13px;font-weight:700;color:#b45309;letter-spacing:0.5px;" id="pcb-ref">—</div></div>
+              </div>
+              <div style="font-size:11px;color:#b45309;">📞 Kama una wasiwasi wasiliana na Msimamizi: <strong>+255 700 000 000</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="portal-card">
+        <div class="card-header"><div class="card-title">📜 Historia ya Malipo Yangu</div></div>
+        <div class="card-body" id="tp-history"></div>
+      </div>
+
+      <div class="portal-card">
+        <div class="card-header"><div class="card-title">📲 SMS Zilizonihusu</div></div>
+        <div class="card-body">
+          <div class="sms-log scrollbar" id="tp-sms-log">
+            <div class="empty"><div class="empty-icon">📭</div><div class="empty-text">Hakuna ujumbe bado</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SUPERADMIN: USER MANAGEMENT ══ -->
+    <div class="page" id="page-superadmin">
+      <!-- Stats row -->
+      <div class="stats-grid" id="sa-stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;"></div>
+
+      <!-- Accounts Table -->
+      <div class="card mb20">
+        <div class="card-header">
+          <div><div class="card-title">👥 Usimamizi wa Akaunti Zote</div><div class="card-sub">Manager, Wapangaji — Amsha, Zima, Futa, Weka upya Nywila</div></div>
+          <div style="margin-left:auto;display:flex;gap:8px;">
+            <input type="text" class="form-control" id="sa-search" placeholder="🔍 Tafuta..." oninput="renderSaAccounts()" style="width:200px;padding:7px 12px;font-size:13px;">
+          </div>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Mtumiaji</th><th>Username</th><th>Aina</th><th>Hali ya Akaunti</th><th>Nywila</th><th>Vitendo</th>
+          </tr></thead>
+          <tbody id="sa-accounts-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Audit Log -->
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">📋 Kumbukumbu za Mfumo (Audit Log)</div><div class="card-sub">Matukio yote ya mfumo kwa mpangilio wa wakati</div></div>
+          <button class="btn btn-ghost" style="margin-left:auto;font-size:12px;" onclick="clearAuditLog()">🗑️ Futa Log</button>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div id="sa-audit-log" style="max-height:380px;overflow-y:auto;" class="scrollbar"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app-layout -->
+</div><!-- /app -->
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- ══ MPESA PAYMENT MODAL ══ -->
+<div class="mpesa-modal-overlay" id="mpesaModal">
+  <div class="mpesa-modal">
+    <div class="mpesa-header">
+      <div class="mpesa-logo">📱</div>
+      <div class="mpesa-title">M-Pesa Payment</div>
+      <div class="mpesa-sub">Lipa kwa M-Pesa kwa haraka na usalama</div>
+    </div>
+    <div class="mpesa-body">
+      <!-- Amount display -->
+      <!-- Amount input -->
+      <div class="mpesa-amount-box">
+        <div class="mpesa-amount-label">Kiasi cha Kulipa (TSh)</div>
+        <input type="number" id="mp-amount-input" 
+          style="font-size:26px;font-weight:800;color:#15803d;font-family:'Syne',sans-serif;border:none;background:none;outline:none;width:100%;text-align:center;"
+          oninput="updateMpesaPreview()" min="0" step="1000">
+        <div style="font-size:11px;color:#558b2f;margin-top:4px;" id="mp-rent-hint">—</div>
+      </div>
+      <!-- Month preview -->
+      <div id="mp-months-preview" style="margin-bottom:14px;"></div>
+
+      <!-- Phone number -->
+      <div class="mpesa-phone-box">
+        <div class="mpesa-phone-label">Namba yako ya M-Pesa</div>
+        <input type="tel" class="mpesa-phone-input" id="mp-phone" placeholder="07XX XXX XXX" maxlength="13" oninput="formatMpesaPhone(this)">
+      </div>
+
+      <!-- STK Push waiting state -->
+      <div class="mpesa-stk-status" id="mp-stk-waiting">
+        <div class="mpesa-stk-spinner"></div>
+        <div style="font-size:14px;font-weight:600;color:#2e7d32;">Ombi limetumwa kwenye simu yako!</div>
+        <div style="font-size:12px;color:var(--g500);margin-top:4px;">Ingiza PIN yako ya M-Pesa kwenye simu yako kukamilisha malipo...</div>
+        <div style="font-size:11px;color:var(--g500);margin-top:8px;" id="mp-countdown-text">Inasubiri... 30s</div>
+      </div>
+
+      <!-- Success reference box -->
+      <div class="mpesa-ref-box" id="mp-ref-success">
+        <div class="mpesa-ref-title">✅ Malipo Yamepokewa!</div>
+        <div style="font-size:12px;color:#2e7d32;margin-bottom:6px;">Namba ya Uthibitisho (Transaction ID):</div>
+        <div class="mpesa-ref-code" id="mp-transaction-id">—</div>
+        <div style="font-size:11px;color:#558b2f;margin-top:8px;">Hifadhi namba hii kama risiti yako ya malipo</div>
+      </div>
+
+      <!-- Steps: shown before STK push -->
+      <div id="mp-steps-section">
+        <div style="font-size:12px;font-weight:600;color:var(--g700);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">Jinsi inavyofanya kazi:</div>
+        <div class="mpesa-steps">
+          <div class="mpesa-step">
+            <div class="mpesa-step-num">1</div>
+            <div class="mpesa-step-text">Ingiza namba yako ya M-Pesa hapo juu</div>
+          </div>
+          <div class="mpesa-step">
+            <div class="mpesa-step-num">2</div>
+            <div class="mpesa-step-text">Bonyeza <strong>"Tuma Ombi la STK"</strong> — simu yako itapokea ombi</div>
+          </div>
+          <div class="mpesa-step">
+            <div class="mpesa-step-num">3</div>
+            <div class="mpesa-step-text">Ingiza <strong>PIN yako ya M-Pesa</strong> kwenye simu kukubaliana</div>
+          </div>
+          <div class="mpesa-step">
+            <div class="mpesa-step-num">4</div>
+            <div class="mpesa-step-text">Hifadhi namba ya uthibitisho (Transaction ID) itakayotumwa</div>
+          </div>
+        </div>
+
+        <div class="mpesa-divider">au ingiza manually baada ya kulipa</div>
+
+        <!-- Manual ref input (fallback) -->
+        <div class="mpesa-ref-input cash-receipt-box">
+          <label class="form-label">Namba ya M-Pesa (Transaction ID) — Hiari</label>
+          <input type="text" class="form-control" id="mp-manual-ref" placeholder="Mfano: TAB1X2Y3Z4" style="text-transform:uppercase;letter-spacing:1px;" oninput="this.value=this.value.toUpperCase()">
+          <div style="font-size:11px;color:var(--g500);margin-top:4px;">Ingiza transaction ID kutoka kwa ujumbe wa SMS ya M-Pesa</div>
+        </div>
+
+        <!-- STK Push button -->
+        <button class="btn-mpesa" id="mp-stk-btn" onclick="initiateMpesaSTK()">
+          📲 Tuma Ombi la STK Push
+        </button>
+        <div style="text-align:center;margin-top:10px;">
+          <button onclick="confirmMpesaManual()" style="background:none;border:none;color:var(--blue-light);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:underline;">
+            Nimelipa tayari — Thibitisha kwa Transaction ID
+          </button>
+        </div>
+      </div>
+
+      <!-- After success: confirm button -->
+      <div id="mp-confirm-section" style="display:none;margin-top:4px;">
+        <button class="btn-mpesa" onclick="finalizeMpesaPayment()" style="background:linear-gradient(135deg,#1565c0,#0d47a1);">
+          ✅ Malipo Yamethibitishwa — Funga
+        </button>
+      </div>
+
+      <button onclick="closeMpesaModal()" style="width:100%;margin-top:12px;background:none;border:1.5px solid var(--g100);border-radius:10px;padding:10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--g500);cursor:pointer;">
+        Ghairi
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CASH PAYMENT MODAL ══ -->
+<div class="cash-modal-overlay" id="cashModal">
+  <div class="cash-modal">
+    <div class="cash-header">
+      <div style="font-size:36px;margin-bottom:6px;">💵</div>
+      <div style="font-size:18px;font-weight:700;">Malipo ya Taslimu</div>
+      <div style="font-size:12px;opacity:0.8;margin-top:2px;">Lipa pesa taslimu kwa Msimamizi</div>
+    </div>
+    <div class="cash-body">
+      <!-- Amount input -->
+      <div class="cash-amount-box">
+        <div style="font-size:11px;color:var(--navy-lt);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">Kiasi cha Kulipa (TSh)</div>
+        <input type="number" id="cash-amount-input"
+          style="font-size:26px;font-weight:800;color:var(--navy);font-family:'Syne',sans-serif;border:none;background:none;outline:none;width:100%;text-align:center;"
+          oninput="updateCashPreview()" min="0" step="1000">
+        <div style="font-size:11px;color:var(--navy-lt);margin-top:4px;" id="cash-rent-hint">—</div>
+        <div style="font-size:11px;color:var(--ink-lt);margin-top:2px;" id="cash-tenant-name-display">—</div>
+      </div>
+      <!-- Month preview -->
+      <div id="cash-months-preview" style="margin-bottom:14px;"></div>
+
+      <div class="cash-instructions">
+        <strong>📋 Jinsi ya Kulipa Taslimu:</strong><br>
+        1. Wasiliana na Msimamizi: <strong>+255 700 000 000</strong><br>
+        2. Lipa kiasi kamili cha kodi moja kwa moja<br>
+        3. Omba <strong>risiti rasmi</strong> ya malipo<br>
+        4. Ingiza namba ya risiti hapa chini kuthibitisha
+      </div>
+
+      <div class="cash-receipt-box">
+        <label class="form-label">Namba ya Risiti / Receipt Number</label>
+        <input type="text" class="form-control" id="cash-receipt-no" placeholder="Mfano: RCPT-2026-001" style="font-size:15px;font-weight:600;letter-spacing:1px;" oninput="validateCashReceipt()">
+        <div style="font-size:11px;color:var(--g500);margin-top:4px;" id="cash-receipt-hint">Namba ya risiti inahitajika kuthibitisha malipo</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Tarehe ya Malipo</label>
+        <input type="date" class="form-control" id="cash-pay-date">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Maelezo ya Ziada (Hiari)</label>
+        <input type="text" class="form-control" id="cash-notes" placeholder="Mfano: Nililipa ofisini saa 10 asubuhi...">
+      </div>
+
+      <div style="background:#fff3cd;border:1.5px solid #ffc107;border-radius:9px;padding:12px;font-size:12px;color:#856404;margin-bottom:16px;">
+        ⚠️ <strong>Kumbuka:</strong> Malipo ya taslimu yatahitaji uthibitisho wa Msimamizi kabla hayajasasishwa kwenye mfumo. Hali itaonyesha "Inasubiri Uthibitisho" hadi Msimamizi aweke muhuri.
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:14px;padding:13px;" id="cash-confirm-btn" onclick="confirmCashPayment()" disabled>
+        📝 Tuma Ombi la Malipo ya Taslimu
+      </button>
+      <button onclick="closeCashModal()" style="width:100%;margin-top:10px;background:none;border:1.5px solid var(--g100);border-radius:10px;padding:10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--g500);cursor:pointer;">
+        Ghairi
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MANAGER CONFIRM PAYMENT MODAL ══ -->
+<div class="modal-overlay" id="confirmPayModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-hdr" style="background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;border-radius:14px 14px 0 0;">
+      <div class="modal-title" style="color:#fff;">✅ Thibitisha Malipo</div>
+      <button class="modal-close" onclick="closeModal('confirmPayModal')" style="color:#fff;">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Tenant info -->
+      <div style="background:var(--g50);border-radius:10px;padding:14px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">
+        <div class="av" id="cpm-avatar" style="width:42px;height:42px;font-size:15px;"></div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--blue);" id="cpm-name">—</div>
+          <div style="font-size:12px;color:var(--g500);" id="cpm-unit-rent">—</div>
+        </div>
+      </div>
+
+      <!-- Payment details submitted by tenant -->
+      <div style="background:#fffbeb;border:2px solid #f59e0b;border-radius:10px;padding:14px;margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:700;color:#b45309;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Taarifa za Malipo — Zilizowasilishwa na Mpangaji</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div><div style="font-size:10px;color:var(--g500);">NJIA</div><div style="font-size:13px;font-weight:600;color:var(--blue);" id="cpm-method">—</div></div>
+          <div><div style="font-size:10px;color:var(--g500);">KIASI</div><div style="font-size:13px;font-weight:700;color:#2e7d32;" id="cpm-amount">—</div></div>
+          <div><div style="font-size:10px;color:var(--g500);">TAREHE</div><div style="font-size:13px;font-weight:600;color:var(--blue);" id="cpm-date">—</div></div>
+          <div><div style="font-size:10px;color:var(--g500);">REF / RISITI</div><div style="font-size:13px;font-weight:700;color:#b45309;letter-spacing:0.5px;" id="cpm-ref">—</div></div>
+        </div>
+      </div>
+
+      <!-- Manager verification input -->
+      <div class="form-group">
+        <label class="form-label" id="cpm-ref-label">Thibitisha Transaction ID / Namba ya Risiti</label>
+        <input type="text" class="form-control" id="cpm-verify-ref" placeholder="Ingiza namba uliyopokea kutoka kwa mpangaji..." style="font-size:14px;font-weight:600;letter-spacing:1px;text-transform:uppercase;" oninput="this.value=this.value.toUpperCase();validateConfirmRef()">
+        <div style="font-size:11px;margin-top:4px;" id="cpm-ref-status"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Tarehe ya Uthibitisho</label>
+        <input type="date" class="form-control" id="cpm-confirm-date">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Maelezo ya Msimamizi (Hiari)</label>
+        <input type="text" class="form-control" id="cpm-notes" placeholder="Mfano: Nimethibitisha kupitia simu...">
+      </div>
+
+      <div id="cpm-contract-preview"></div>
+      <input type="hidden" id="cpm-tenant-id">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="color:var(--danger);border-color:var(--danger);" onclick="rejectPaymentFromModal()">✕ Kataa</button>
+      <button class="btn" id="cpm-confirm-btn" style="background:linear-gradient(135deg,#2e7d32,#4caf50);color:#fff;border:none;" onclick="confirmPaymentByManager()" disabled>✅ Thibitisha Malipo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT TENANT -->
+<div class="modal-overlay" id="addTenantModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="addTenantTitle">Ongeza Mpangaji Mpya</div>
+      <button class="modal-close" onclick="closeModal('addTenantModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-tenant-id">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Jina la Kwanza</label><input type="text" class="form-control" id="f-first" placeholder="Amina"></div>
+        <div class="form-group"><label class="form-label">Jina la Familia</label><input type="text" class="form-control" id="f-last" placeholder="Juma"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Barua pepe (Login)</label><input type="email" class="form-control" id="f-email" placeholder="tenant@email.com"></div>
+        <div class="form-group"><label class="form-label">Namba ya Simu</label><input type="text" class="form-control" id="f-phone" placeholder="+255 700 000 000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Chumba / Unit</label>
+          <select class="form-control" id="f-unit">
+            <option value="">Chagua...</option>
+            <option>A1</option><option>A2</option><option>A3</option><option>A4</option>
+            <option>B1</option><option>B2</option><option>B3</option><option>B4</option>
+            <option>C1</option><option>C2</option><option>C3</option>
+            <option>D1</option><option>D2</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Kodi ya Mwezi (TSh)</label><input type="number" class="form-control" id="f-rent" placeholder="400000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tarehe ya Kulipa (Siku)</label><input type="number" class="form-control" id="f-day" placeholder="1" min="1" max="28"></div>
+        <div class="form-group"><label class="form-label">Nywila ya Mpangaji</label><input type="password" class="form-control" id="f-pass" placeholder="•••••••• (angalau 6)"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Mkataba Ulianza</label><input type="date" class="form-control" id="f-start"></div>
+        <div class="form-group"><label class="form-label">Mkataba Unakwisha</label><input type="date" class="form-control" id="f-end"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Maelezo ya Ziada</label><textarea class="form-control" rows="2" id="f-notes" placeholder="Taarifa nyingine..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addTenantModal')">Ghairi</button>
+      <button class="btn btn-gold" onclick="saveTenant()">💾 Hifadhi</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECORD PAYMENT -->
+<div class="modal-overlay" id="recordPayModal">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-title">💰 Rekodi Malipo</div><button class="modal-close" onclick="closeModal('recordPayModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Chagua Mpangaji</label>
+        <select class="form-control" id="rp-tenant" onchange="fillRentAmount()">
+          <option value="">Chagua mpangaji...</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Kiasi (TSh)</label><input type="number" class="form-control" id="rp-amount" placeholder="450000" oninput="updateAdvancePreview()"></div>
+        <div class="form-group"><label class="form-label">Tarehe Ilipolipwa</label><input type="date" class="form-control" id="rp-date" onchange="updateAdvancePreview()"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Njia ya Malipo</label>
+        <select class="form-control" id="rp-method" onchange="onManagerMethodChange()">
+          <option value="M-Pesa">📱 M-Pesa</option>
+          <option value="Tigo Pesa">📱 Tigo Pesa</option>
+          <option value="Airtel Money">📱 Airtel Money</option>
+          <option value="Benki">🏦 Benki (CRDB/NMB)</option>
+          <option value="Pesa Taslimu">💵 Pesa Taslimu</option>
+        </select>
+      </div>
+      <!-- M-Pesa ref hint -->
+      <div id="rp-mpesa-hint" style="background:#e8f5e9;border:1.5px solid #4caf50;border-radius:9px;padding:10px 14px;font-size:12px;color:#2e7d32;margin-bottom:10px;">
+        📱 <strong>M-Pesa:</strong> Ingiza Transaction ID kutoka kwa ujumbe wa SMS (Mfano: <code style="background:#c8e6c9;padding:1px 5px;border-radius:4px;">TAB1X2Y3Z</code>)
+      </div>
+      <!-- Cash receipt hint -->
+      <div id="rp-cash-hint" style="display:none;background:var(--blue-soft);border:1.5px solid var(--blue-light);border-radius:9px;padding:10px 14px;font-size:12px;color:var(--blue-mid);margin-bottom:10px;">
+        💵 <strong>Pesa Taslimu:</strong> Ingiza namba ya risiti uliyompa mpangaji (Mfano: <code style="background:#dbeafe;padding:1px 5px;border-radius:4px;">RCPT-2026-001</code>)
+      </div>
+      <div class="form-group"><label class="form-label" id="rp-ref-label">Namba ya Transaction ID / Risiti</label><input type="text" class="form-control" id="rp-ref" placeholder="Mfano: MPESA12345 au RCPT-001"></div>
+      <div class="form-group">
+        <label class="form-label">Malipo ya Miezi Mingapi? (Mapema)</label>
+        <select class="form-control" id="rp-months" onchange="updateAdvancePreview()">
+          <option value="1">1 Mwezi (Kawaida)</option>
+          <option value="2">2 Miezi (Mapema)</option>
+          <option value="3">3 Miezi (Mapema)</option>
+          <option value="6">6 Miezi (Mapema)</option>
+          <option value="12">12 Miezi / Mwaka (Mapema)</option>
+        </select>
+      </div>
+      <div id="advance-preview" style="display:none;background:#E8F5EE;border:1.5px solid #1A6B3C;border-radius:9px;padding:11px 14px;font-size:12px;color:#1A6B3C;margin-bottom:4px;"></div>
+      <div class="form-group"><label class="form-label">Maelezo</label><textarea class="form-control" rows="2" id="rp-notes" placeholder="Maelezo ya ziada..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('recordPayModal')">Ghairi</button>
+      <button class="btn btn-gold" onclick="savePayment()">✅ Hifadhi Malipo</button>
+    </div>
+  </div>
+</div>
+
+<!-- TENANT DETAIL -->
+<div class="modal-overlay" id="tenantDetailModal">
+  <div class="modal wide">
+    <div class="detail-header" id="detail-header">
+      <div class="detail-av-wrap">
+        <div class="av av-gold av-lg" id="d-av">AJ</div>
+        <div class="detail-status-dot" id="d-status-dot" style="background:var(--success);"></div>
+      </div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;color:#fff;font-size:19px;font-weight:600;" id="d-name">—</div>
+        <div style="color:rgba(255,255,255,0.6);font-size:12px;margin-top:2px;" id="d-sub">—</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-gold" style="font-size:12px;padding:7px 14px;" onclick="editCurrentTenant()">✏️ Hariri</button>
+        <button class="btn btn-danger" style="font-size:12px;padding:7px 14px;" onclick="deleteCurrentTenant()">🗑️ Futa</button>
+        <button class="modal-close" style="background:rgba(255,255,255,0.15);color:#fff;" onclick="closeModal('tenantDetailModal')">✕</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:22px 26px;">
+      <div class="tabs">
+        <button class="tab active" onclick="switchDTab(this,'dt-info')">Taarifa</button>
+        <button class="tab" onclick="switchDTab(this,'dt-pay')">Historia ya Malipo</button>
+        <button class="tab" onclick="switchDTab(this,'dt-sms')">SMS</button>
+      </div>
+      <div id="dt-info">
+        <div class="info-grid mb20">
+          <div class="info-item"><div class="info-key">Simu</div><div class="info-val" id="d-phone">—</div></div>
+          <div class="info-item"><div class="info-key">Barua Pepe</div><div class="info-val" id="d-email">—</div></div>
+          <div class="info-item"><div class="info-key">Chumba</div><div class="info-val" id="d-unit">—</div></div>
+          <div class="info-item"><div class="info-key">Kodi/Mwezi</div><div class="info-val" id="d-rent">—</div></div>
+          <div class="info-item"><div class="info-key">Tarehe ya Kulipa</div><div class="info-val" id="d-day">—</div></div>
+          <div class="info-item"><div class="info-key">Hali ya Mwezi</div><div class="info-val" id="d-status-badge">—</div></div>
+          <div class="info-item"><div class="info-key">Mkataba Ulianza</div><div class="info-val" id="d-start">—</div></div>
+          <div class="info-item"><div class="info-key">Mkataba Unakwisha</div><div class="info-val" id="d-end">—</div></div>
+        </div>
+        <div id="d-notes-row" style="display:none;margin-bottom:16px;"><div class="info-key">Maelezo</div><div style="font-size:13px;color:var(--g700);margin-top:4px;" id="d-notes">—</div></div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" style="font-size:12px;" onclick="sendSMSToTenant()">📲 Tuma SMS</button>
+          <button class="btn btn-ghost" style="font-size:12px;" onclick="closeModal('tenantDetailModal');openModal('recordPayModal');prefillPayTenant();">💰 Rekodi Malipo</button>
+        </div>
+      </div>
+      <div id="dt-pay" style="display:none;" class="scrollbar"></div>
+      <div id="dt-sms" style="display:none;">
+        <div class="sms-log scrollbar" id="d-sms-log"><div class="empty"><div class="empty-icon">📭</div><div class="empty-text">Hakuna SMS zilizotumwa</div></div></div>
+        <button class="btn btn-primary" style="margin-top:12px;font-size:12px;" onclick="sendSMSToTenant()">📲 Tuma SMS Sasa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="modal-overlay" id="confirmDeleteModal">
+  <div class="modal" style="width:380px;">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--danger);">🗑️ Futa Mpangaji</div><button class="modal-close" onclick="closeModal('confirmDeleteModal')">✕</button></div>
+    <div class="modal-body">
+      <p style="font-size:14px;line-height:1.6;color:var(--g700);">Je, una uhakika unataka kumfuta <strong id="delete-name"></strong>? Kitendo hiki hakiwezi kurudishwa.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirmDeleteModal')">Hapana</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Ndio, Futa</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<!-- ═══════════════════════════════
+     CHANGE PASSWORD MODAL
+═══════════════════════════════ -->
+<div class="modal-overlay" id="changePwdModal" style="z-index:2000;">
+  <div class="modal" style="width:400px;">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="cpwd-title">🔑 Weka Nywila Yako Mpya</div>
+        <div style="font-size:12px;color:var(--g500);margin-top:3px;" id="cpwd-subtitle">Nywila yako ya kwanza ni <strong>1234</strong>. Tafadhali ibadilishe sasa.</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nywila ya Sasa / Current Password</label>
+        <input type="password" class="form-control" id="cpwd-current" placeholder="Nywila ya sasa">
+      </div>
+      <div class="form-group" style="position:relative;">
+        <label class="form-label">Nywila Mpya / New Password</label>
+        <input type="password" class="form-control" id="cpwd-new" placeholder="Angalau herufi 4">
+        <span onclick="togglePwd('cpwd-new')" style="position:absolute;right:12px;top:36px;cursor:pointer;font-size:15px;color:var(--g500);" title="Onyesha">👁</span>
+      </div>
+      <div class="form-group" style="position:relative;">
+        <label class="form-label">Thibitisha Nywila / Confirm Password</label>
+        <input type="password" class="form-control" id="cpwd-confirm" placeholder="Rudia nywila mpya">
+        <span onclick="togglePwd('cpwd-confirm')" style="position:absolute;right:12px;top:36px;cursor:pointer;font-size:15px;color:var(--g500);" title="Onyesha">👁</span>
+      </div>
+      <div id="cpwd-error" style="color:var(--danger);font-size:12px;margin-top:-8px;display:none;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="cpwd-cancel-btn" onclick="closeModal('changePwdModal')" style="display:none;">Sasa Hivi Hapana</button>
+      <button class="btn btn-gold" onclick="doChangePassword()">✅ Hifadhi Nywila Mpya</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+  <!-- ═══════════ JavaScript Modules (load order matters) ═══════════ -->
+  <script src="js/data.js"></script>      <!-- Global state & seed data   -->
+  <script src="js/utils.js"></script>     <!-- Shared helper functions     -->
+  <script src="js/auth.js"></script>      <!-- Login, logout, passwords    -->
+  <script src="js/sms.js"></script>       <!-- SMS notification system     -->
+  <script src="js/payments.js"></script>  <!-- Record payment, tenant CRUD -->
+  <script src="js/mpesa.js"></script>     <!-- M-Pesa & Cash payment flows -->
+  <script src="js/ui.js"></script>        <!-- All render & UI functions   -->
+</body>
+</html>
